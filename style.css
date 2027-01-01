@@ -157,31 +157,68 @@ body {
 }
 .sculpture {
   position: relative;
-  width: 74%;
-  height: 80%;
+  width: 100%;
+  height: 100%;
   display: grid;
   place-items: center;
-  animation: drift 12s ease-in-out infinite alternate;
+  perspective: none;
+  transform-style: preserve-3d;
 }
+/* Each circular orbit lives on its own 3D plane. Its projected shape is
+   elliptical, and a point travels around the actual ring, not the panel. */
 .orbit {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  border: 1px solid rgba(173,116,89,.44);
+  top: 5%;
+  left: 5%;
+  width: 90%;
+  height: 90%;
+  border: 1px solid rgba(173,116,89,.52);
   border-radius: 50%;
-  z-index: 0;
   transform-origin: center;
+  transform-style: preserve-3d;
+  pointer-events: none;
 }
-.orbit-one { width: 122%; height: 48%; rotate: -35deg; animation: orbit-one 30s linear infinite; }
-.orbit-two { width: 107%; height: 75%; rotate: 55deg; border-color: rgba(41,60,80,.28); animation: orbit-two 38s linear infinite; }
-.orbit-three { width: 129%; height: 36%; rotate: 21deg; border-style: dashed; border-color: rgba(41,60,80,.19); }
+.orbit-track {
+  position: absolute;
+  inset: -1px;
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  animation: orbit-travel var(--travel, 12s) linear infinite;
+  animation-delay: var(--phase, 0s);
+}
+.orbit-one {
+  --travel: 11s; --phase: -1.5s; --point: #AD7459;
+  transform: rotateZ(-38deg) rotateX(62deg) rotateY(8deg);
+  animation: orbit-plane-one 22s ease-in-out infinite alternate;
+}
+.orbit-two {
+  --travel: 13s; --phase: -5s; --point: #293C50;
+  border-color: rgba(41,60,80,.42);
+  transform: rotateZ(30deg) rotateX(57deg) rotateY(-12deg);
+  animation: orbit-plane-two 26s ease-in-out infinite alternate;
+}
+.orbit-three {
+  --travel: 15s; --phase: -9s; --point: #AD7459;
+  border-color: rgba(173,116,89,.40);
+  transform: rotateZ(83deg) rotateX(64deg) rotateY(10deg);
+  animation: orbit-plane-three 30s ease-in-out infinite alternate;
+}
+.orbit-four {
+  --travel: 17s; --phase: -4s; --point: #293C50;
+  border-color: rgba(41,60,80,.29);
+  transform: rotateZ(-10deg) rotateX(36deg) rotateY(42deg);
+  animation: orbit-plane-four 32s ease-in-out infinite alternate;
+}
+.orbit-two .orbit-track, .orbit-four .orbit-track { animation-direction: reverse; }
+
+/* Medium-sized core: roughly 25–27% smaller than the previous sculpture. */
 .sculpture-body {
-  width: 79%;
-  height: 84%;
+  width: 43%;
+  height: 49%;
   position: relative;
   isolation: isolate;
-  filter: drop-shadow(13px 22px 25px rgba(41,60,80,.17));
+  transform: translateZ(0);
+  filter: drop-shadow(10px 14px 19px rgba(41,60,80,.17));
 }
 .sculpture-layer { position: absolute; backface-visibility: hidden; }
 .layer-back {
@@ -221,19 +258,25 @@ body {
   filter: blur(12px);
   transform: rotate(-26deg);
 }
-.sculpture-shadow { position: absolute; width: 56%; height: 8%; bottom: 1%; left: 22%; background: rgba(41,60,80,.14); border-radius: 50%; filter: blur(16px); }
+.sculpture-shadow {
+  position: absolute; width: 42%; height: 5%; bottom: 21%; left: 29%;
+  background: rgba(41,60,80,.12); border-radius: 50%; filter: blur(12px);
+  transform: translateZ(-3px);
+}
 .orbit-point {
   position: absolute;
-  width: 7px;
-  height: 7px;
+  top: 0;
+  left: 50%;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--copper);
-  box-shadow: 0 0 0 5px rgba(173,116,89,.13);
-  animation: pulse 4s ease-in-out infinite;
+  background: var(--point, var(--copper));
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 4px rgba(173,116,89,.11);
 }
-.point-one { left: 20%; top: 15%; }
-.point-two { right: 5%; top: 48%; background: var(--midnight); box-shadow: 0 0 0 5px rgba(41,60,80,.09); animation-delay: .7s; }
-.point-three { left: 27%; bottom: 6%; animation-delay: 1.2s; }
+.orbit-two .orbit-point, .orbit-four .orbit-point {
+  box-shadow: 0 0 0 4px rgba(41,60,80,.08);
+}
 
 /* Four observations occupy fixed grid corners, not the animated sculpture. */
 .annotation {
@@ -266,12 +309,25 @@ body {
 }
 .creator-credit strong { color: var(--midnight); font-weight: 600; }
 
-@keyframes drift { from { transform: translateY(2px) rotate(-3deg); } to { transform: translateY(-9px) rotate(4deg); } }
 @keyframes back-drift { from { transform: translate(10px,4px) rotate(12deg); } to { transform: translate(16px,8px) rotate(17deg); } }
 @keyframes front-drift { from { transform: rotate(6deg) translateY(2px); } to { transform: rotate(12deg) translateY(-3px); } }
-@keyframes orbit-one { from { rotate: -35deg; } to { rotate: 325deg; } }
-@keyframes orbit-two { from { rotate: 55deg; } to { rotate: -305deg; } }
-@keyframes pulse { 0%,100% { opacity: .65; scale: 1; } 50% { opacity: 1; scale: 1.25; } }
+@keyframes orbit-travel { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes orbit-plane-one {
+  from { transform: rotateZ(-38deg) rotateX(62deg) rotateY(8deg); }
+  to   { transform: rotateZ(-22deg) rotateX(53deg) rotateY(-18deg); }
+}
+@keyframes orbit-plane-two {
+  from { transform: rotateZ(30deg) rotateX(57deg) rotateY(-12deg); }
+  to   { transform: rotateZ(48deg) rotateX(68deg) rotateY(11deg); }
+}
+@keyframes orbit-plane-three {
+  from { transform: rotateZ(83deg) rotateX(64deg) rotateY(10deg); }
+  to   { transform: rotateZ(103deg) rotateX(52deg) rotateY(-12deg); }
+}
+@keyframes orbit-plane-four {
+  from { transform: rotateZ(-10deg) rotateX(36deg) rotateY(42deg); }
+  to   { transform: rotateZ(8deg) rotateX(48deg) rotateY(30deg); }
+}
 @keyframes breathe { from { opacity: .7; transform: scale(.97); } to { opacity: 1; transform: scale(1.04); } }
 
 @media (max-width: 1050px) {
@@ -313,5 +369,9 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .sculpture, .sculpture-layer, .orbit, .orbit-point, .visual-glow { animation: none !important; }
+  .sculpture, .sculpture-layer, .orbit, .orbit-track, .orbit-point, .visual-glow { animation: none !important; }
+  .orbit-one .orbit-track { transform: rotate(25deg); }
+  .orbit-two .orbit-track { transform: rotate(130deg); }
+  .orbit-three .orbit-track { transform: rotate(225deg); }
+  .orbit-four .orbit-track { transform: rotate(305deg); }
 }
